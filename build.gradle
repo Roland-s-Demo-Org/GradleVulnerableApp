@@ -63,7 +63,7 @@ spotless {
 
 jib {
 	from {
-    	  image = 'openjdk:8-jre-alpine'
+    	  image = 'eclipse-temurin:17-jre' // Zen requires Java 17 or newer
 	  platforms {
 	  
 	    platform {
@@ -72,10 +72,6 @@ jib {
 	    }
 	    platform {
 	      architecture = 'arm64'
-	      os = 'linux'
-	    }
-	    platform {
-	      architecture = '386'
 	      os = 'linux'
 	    }
 	    platform {
@@ -91,6 +87,18 @@ jib {
   	}
 	to {
 	  image = 'sasanlabs/owasp-vulnerableapp:unreleased'
+	}
+	// Zen agent: extract the Zen release (zen.tar.gz / zen.zip) into the "zen" folder in the project root
+	extraDirectories {
+	  paths {
+	    path {
+	      from = file('zen')
+	      into = '/opt/zen'
+	    }
+	  }
+	}
+	container {
+	  jvmFlags = ['-javaagent:/opt/zen/agent.jar']
 	}
 }
 
@@ -118,6 +126,9 @@ tasks.register('GenerateSampleVulnerability'){
 }
 
 dependencies {
+    // Zen API (only needed at compile time, the agent provides it at runtime)
+    compileOnly files('zen/agent_api.jar')
+
     implementation group: 'org.springframework.boot', name: 'spring-boot-starter-web'
 
     // https://mvnrepository.com/artifact/org.mockito/mockito-core
